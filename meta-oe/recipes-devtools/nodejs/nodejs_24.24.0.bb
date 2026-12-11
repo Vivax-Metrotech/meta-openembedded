@@ -2,6 +2,7 @@ DESCRIPTION = "nodeJS Evented I/O for V8 JavaScript"
 HOMEPAGE = "http://nodejs.org"
 LICENSE = "Apache-2.0 & Artistic-2.0 & BSD-2-Clause & BSD-3-Clause & BlueOak-1.0.0 & ISC & MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=7294dcbaf2f28a514311606a1daa5df3"
+PR = "r1"
 FILESEXTRAPATHS:prepend := "${THISDIR}/nodejs-24:"
 
 CVE_PRODUCT = "nodejs node.js"
@@ -137,6 +138,10 @@ CROSS_FLAGS:class-native = "--no-cross-compiling"
 GYP_DEFINES:append:class-target = " emulator='${B}/v8-qemu-wrapper.sh'"
 
 # Node is way too cool to use proper autotools, so we install two wrappers to forcefully inject proper arch cflags to workaround gypi
+# Sysroot upgrades can install headers older than existing objects, and GYP's
+# -MMD also omits system headers. Reconfigure must discard generated output so
+# changed shared-library dependencies cannot silently retain stale objects.
+do_configure[cleandirs] += "${B}/out"
 do_configure () {
     GYP_DEFINES="${GYP_DEFINES}" export GYP_DEFINES
     # $TARGET_ARCH settings don't match --dest-cpu settings
