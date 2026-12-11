@@ -1,7 +1,7 @@
 DESCRIPTION = "nodeJS Evented I/O for V8 JavaScript"
 HOMEPAGE = "http://nodejs.org"
 LICENSE = "Apache-2.0 & Artistic-2.0 & BSD-2-Clause & BSD-3-Clause & BlueOak-1.0.0 & ISC & MIT"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=76c62fa4c329393e905512b36f8378b7"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=7294dcbaf2f28a514311606a1daa5df3"
 FILESEXTRAPATHS:prepend := "${THISDIR}/nodejs-24:"
 
 CVE_PRODUCT = "nodejs node.js"
@@ -32,10 +32,7 @@ SRC_URI = "https://nodejs.org/dist/v${PV}/node-v${PV}.tar.xz \
            file://0010-v8-fix-Wtemplate-body-error-with-GCC-15-on-ia32.patch \
            file://run-ptest \
            "
-SRC_URI:append:class-target = " \
-           file://0009-Using-native-binaries.patch \
-           "
-SRC_URI[sha256sum] = "e94afde24db08e0c564ee7110a2d5aab51ee0059382c9fd8233c54eec47b28f9"
+SRC_URI[sha256sum] = "8ee4652b61182ed3770d20d2d2e3ac9cdab571328ebd3f0289359ae2392fbbdd"
 
 S = "${WORKDIR}/node-v${PV}"
 
@@ -135,6 +132,9 @@ export HOST_AND_TARGET_SAME_WIDTH
 
 CROSS_FLAGS = "--cross-compiling"
 CROSS_FLAGS:class-native = "--no-cross-compiling"
+# Current Node/V8 actions already honor this upstream GYP variable. The CLI's
+# --emulator option is ignored with --cross-compiling, so pass it through GYP.
+GYP_DEFINES:append:class-target = " emulator='${B}/v8-qemu-wrapper.sh'"
 
 # Node is way too cool to use proper autotools, so we install two wrappers to forcefully inject proper arch cflags to workaround gypi
 do_configure () {
@@ -148,10 +148,6 @@ do_configure () {
                ${CROSS_FLAGS} \
                ${ARCHFLAGS} \
                ${PACKAGECONFIG_CONFARGS}
-}
-
-do_compile:prepend:class-target() {
-    install -D ${B}/v8-qemu-wrapper.sh ${B}/out/Release/v8-qemu-wrapper.sh
 }
 
 do_compile () {

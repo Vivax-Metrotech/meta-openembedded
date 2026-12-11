@@ -16,4 +16,4 @@ index 2d809237..3dc5314f 100755
 -#!/bin/bash
 +#!/bin/sh
  echo "Arguments: '$@'"
- echo "The total number of arguments are: $#"
+ echo "The total number of arguments is: $#"
